@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 # Needed so tzdata isn't interactive
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG llvmversion=22
+ARG llvmversion=23
 
 # Install prerequisites for llvm.sh
 RUN apt-get update && \
@@ -49,8 +49,6 @@ RUN ln -s /usr/bin/clang-${llvmversion}   /usr/local/bin/clang   && \
     ln -s /usr/bin/clang++-${llvmversion} /usr/local/bin/clang++ && \
     ln -s /usr/bin/flang-${llvmversion}   /usr/local/bin/flang
 
-# ARG must be re-declared after each FROM (or RUN layer) for ENV to expand it
-ARG llvmversion=22
 ENV CC=clang-${llvmversion}
 ENV CXX=clang++-${llvmversion}
 ENV FC=flang-${llvmversion}
@@ -62,13 +60,13 @@ ENV LD_LIBRARY_PATH=/usr/lib/llvm-${llvmversion}/lib
 
 CMD ["/bin/bash"]
 
-# Build command for default version (LLVM 22):
-#   docker build --no-cache --progress=plain -f Dockerfile.flang -t gmao/llvm-flang:22 -t gmao/llvm-flang:latest . 2>&1 | tee build.flang.log
+# Build command for default version (LLVM 23):
+#   docker build --no-cache --progress=plain -f Dockerfile.flang -t gmao/llvm-flang:23 -t gmao/llvm-flang:latest . 2>&1 | tee build.flang.log
 # Build command with a specific LLVM major version:
-#   docker build --no-cache --progress=plain -f Dockerfile.flang --build-arg llvmversion=21 -t gmao/llvm-flang:21 . 2>&1 | tee build.flang-21.log
+#   docker build --no-cache --progress=plain -f Dockerfile.flang --build-arg llvmversion=22 -t gmao/llvm-flang:22 . 2>&1 | tee build.flang-22.log
 #
 # Command to push
-#   docker push gmao/llvm-flang:22
+#   docker push gmao/llvm-flang:23
 #   docker push gmao/llvm-flang:latest
 
 # vi: ft=dockerfile

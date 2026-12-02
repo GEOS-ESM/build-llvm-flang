@@ -17,16 +17,21 @@ RUN apk add --no-cache \
 COPY build-flang.sh /opt/build-flang.sh
 RUN chmod +x /opt/build-flang.sh
 
-ARG llvmversion=main
+ARG llvmversion=23.1.6
 ARG procs=12
 ARG maxretries=2
 
 # Build flang with MUSL (include libunwind for libcxxabi)
-RUN CC=gcc CXX=g++ /opt/build-flang.sh --prefix=/opt --llvm-version=${llvmversion} --procs=${procs} --max-retries=${maxretries} --llvm-runtimes="libunwind;libcxxabi;libcxx;compiler-rt;flang-rt;openmp" --no-gold --strip
+# Normalize tagged installs (/opt/llvm-flang/<version>) to /opt/llvm-flang so ENV and tarball paths match
+RUN CC=gcc CXX=g++ /opt/build-flang.sh --prefix=/opt --llvm-version=${llvmversion} --procs=${procs} --max-retries=${maxretries} --llvm-runtimes="libunwind;libcxxabi;libcxx;compiler-rt;flang-rt;openmp" --no-gold --strip && \
+    if [ "${llvmversion}" != "main" ] && [ -d "/opt/llvm-flang/${llvmversion}" ]; then \
+        mv /opt/llvm-flang/${llvmversion}/* /opt/llvm-flang/ && \
+        rmdir /opt/llvm-flang/${llvmversion}; \
+    fi
 
 # Set the PATH to include the flang compiler
 ENV PATH=/opt/llvm-flang/bin:${PATH}
-ENV LD_LIBRARY_PATH=/opt/llvm-flang/lib:/opt/llvm-flang/lib/x86_64-unknown-linux-musl
+ENV LD_LIBRARY_PATH=/opt/llvm-flang/lib:/opt/llvm-flang/lib/x86_64-unknown-linux-musl:/opt/llvm-flang/lib/aarch64-unknown-linux-musl
 
 ENV CC=/opt/llvm-flang/bin/clang
 ENV CXX=/opt/llvm-flang/bin/clang++
@@ -35,18 +40,18 @@ ENV FC=/opt/llvm-flang/bin/flang
 # Create a tarball of the binaries
 RUN cd /opt && tar czf llvm-flang.tar.gz llvm-flang/
 
-# Build command for main tarfile with date
-#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl -t gmao/llvm-flang-musl:$(date '+%F') -t gmao/llvm-flang-musl:latest . 2>&1 | tee build.flang-musl.log
+# Build command for default version (23.1.6):
+#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl -t gmao/llvm-flang-musl:23.1.6 -t gmao/llvm-flang-musl:latest . 2>&1 | tee build.flang-musl.log
 #
 # Build command with a specific version of LLVM
-#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=22.1.0-rc3 -t gmao/llvm-flang-musl:22.1.0-rc3 . 2>&1 | tee build.flang-musl-22.1.0-rc3.log
+#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=23.1.6 -t gmao/llvm-flang-musl:23.1.6 . 2>&1 | tee build.flang-musl-23.1.6.log
 #
 # Build command with custom number of processes and retries (default procs=12, maxretries=2)
-#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=22.1.0-rc3 --build-arg procs=16 --build-arg maxretries=3 -t gmao/llvm-flang-musl:22.1.0-rc3 . 2>&1 | tee build.flang-musl-22.1.0-rc3.log
+#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=23.1.6 --build-arg procs=16 --build-arg maxretries=3 -t gmao/llvm-flang-musl:23.1.6 . 2>&1 | tee build.flang-musl-23.1.6.log
 #
 # Push to registry
 #   docker push gmao/llvm-flang-musl:latest
-#   docker push gmao/llvm-flang-musl:22.1.0-rc3
+#   docker push gmao/llvm-flang-musl:23.1.6
 #
 # Extract tarball from built image:
 #   docker create --name flang-musl gmao/llvm-flang-musl:latest
@@ -55,8 +60,8 @@ RUN cd /opt && tar czf llvm-flang.tar.gz llvm-flang/
 #   tar xzf llvm-flang.tar.gz
 #
 # To build and extract a specific version in one go:
-#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=22.1.0-rc3 -t gmao/llvm-flang-musl:22.1.0-rc3 . 2>&1 | tee build.flang-musl-22.1.0-rc3.log
-#   docker create --name flang-musl gmao/llvm-flang-musl:22.1.0-rc3
-#   docker cp flang-musl:/opt/llvm-flang.tar.gz ./llvm-flang-22.1.0-rc3.tar.gz
+#   docker build --no-cache --progress=plain -f Dockerfile.flang-musl --build-arg llvmversion=23.1.6 -t gmao/llvm-flang-musl:23.1.6 . 2>&1 | tee build.flang-musl-23.1.6.log
+#   docker create --name flang-musl gmao/llvm-flang-musl:23.1.6
+#   docker cp flang-musl:/opt/llvm-flang.tar.gz ./llvm-flang-23.1.6.tar.gz
 #   docker rm flang-musl
-#   tar xzf llvm-flang-22.1.0-rc3.tar.gz -C /opt
+#   tar xzf llvm-flang-23.1.6.tar.gz -C /opt

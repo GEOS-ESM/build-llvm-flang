@@ -6,7 +6,7 @@ usage() {
     echo "Builds and pushes the Ubuntu-based LLVM Flang and OpenMPI Docker images."
     echo ""
     echo "Options:"
-    echo "  -l VERSION   LLVM major version to install via apt.llvm.org (default: 22)"
+    echo "  -l VERSION   LLVM major version to install via apt.llvm.org (default: 23)"
     echo "  -m VERSION   OpenMPI version to build (default: 5.0.10)"
     echo "  -n           Dry run: print docker commands without executing them"
     echo "  -h           Print this help message"
@@ -16,15 +16,15 @@ usage() {
     echo "  gmao/llvm-flang-openmpi:\$LLVM_VERSION   (also tagged :latest)"
     echo ""
     echo "Examples:"
-    echo "  $0                        # build with defaults (LLVM 22, OpenMPI 5.0.10)"
-    echo "  $0 -l 21                  # use LLVM 21"
+    echo "  $0                        # build with defaults (LLVM 23, OpenMPI 5.0.10)"
+    echo "  $0 -l 22                  # use LLVM 22"
     echo "  $0 -m 5.0.9               # use OpenMPI 5.0.9"
-    echo "  $0 -l 21 -m 5.0.9         # combine both"
+    echo "  $0 -l 22 -m 5.0.9         # combine both"
     echo "  $0 -n                     # dry run"
     exit 0
 }
 
-LLVM_VERSION=22
+LLVM_VERSION=23
 MPI_VERSION=5.0.10
 DRY_RUN=0
 

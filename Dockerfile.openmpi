@@ -2,8 +2,6 @@ FROM gmao/llvm-flang:latest
 
 ARG mpiversion=5.0.10
 
-# ARG must be re-declared before ENV for the value to expand
-ARG mpiversion=5.0.10
 ENV myOpenMPI=openmpi-${mpiversion}
 
 # OpenMPI 5.x bundles libevent/hwloc/pmix as subcomponents whose build systems
@@ -22,13 +20,13 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Download and build ${myOpenMPI}
-RUN mkdir  -p /bld && cd /bld && \
-    wget https://download.open-mpi.org/release/open-mpi/v5.0/${myOpenMPI}.tar.gz && \
+RUN mkdir -p /bld && cd /bld && \
+    wget https://download.open-mpi.org/release/open-mpi/v${mpiversion%.*}/${myOpenMPI}.tar.gz && \
     tar zxvf ${myOpenMPI}.tar.gz && \
     cd ${myOpenMPI} && \
     ./configure --prefix=/opt/${myOpenMPI} --enable-static && \
     make -j 8 && make install-strip && \
-    cd / && \rm -rf /bld
+    cd / && rm -rf /bld
 
 # Add ${myOpenMPI} to path
 ENV OPENMPI=/opt/${myOpenMPI}

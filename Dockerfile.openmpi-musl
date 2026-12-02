@@ -7,7 +7,7 @@ ENV myOpenMPI=openmpi-${mpiversion}
 
 # Download and build ${myOpenMPI} with MUSL
 RUN mkdir -p /bld && cd /bld && \
-    wget https://download.open-mpi.org/release/open-mpi/v5.0/${myOpenMPI}.tar.gz && \
+    wget https://download.open-mpi.org/release/open-mpi/v${mpiversion%.*}/${myOpenMPI}.tar.gz && \
     tar zxvf ${myOpenMPI}.tar.gz && \
     cd ${myOpenMPI} && \
     ./configure --prefix=/opt/${myOpenMPI} --enable-static --enable-shared && \
@@ -19,7 +19,7 @@ ENV OPENMPI=/opt/${myOpenMPI}
 ENV PATH=/opt/${myOpenMPI}/bin:$PATH
 ENV LD_LIBRARY_PATH=/opt/${myOpenMPI}/lib:$LD_LIBRARY_PATH
 
-ENTRYPOINT ["/bin/bash"]
+CMD ["/bin/bash"]
 
 # Build command for default versions
 #   docker build --no-cache --progress=plain -f Dockerfile.openmpi-musl -t gmao/llvm-flang-openmpi-musl:latest . 2>&1 | tee build.openmpi-musl.log
@@ -35,6 +35,6 @@ ENTRYPOINT ["/bin/bash"]
 #   docker push gmao/llvm-flang-openmpi-musl:5.0.5
 #
 # NOTE: Build Dockerfile.flang-musl first to create the base image:
-#   docker build --no-cache -f Dockerfile.flang-musl --build-arg llvmversion=22.1.0-rc3 -t gmao/llvm-flang-musl:latest .
+#   docker build --no-cache -f Dockerfile.flang-musl --build-arg llvmversion=23.1.6 -t gmao/llvm-flang-musl:latest .
 
 # vi: ft=dockerfile

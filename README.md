@@ -47,24 +47,24 @@ This repo has Dockerfiles that are used to build the a couple of images hosted o
 
 ### Flang base image
 
-Build with the default LLVM version (22):
+Build with the default LLVM version (23):
 
 ```bash
 docker build --no-cache --progress=plain \
     -f Dockerfile.flang \
-    -t gmao/llvm-flang:22 \
+    -t gmao/llvm-flang:23 \
     -t gmao/llvm-flang:latest \
     . 2>&1 | tee build.flang.log
 ```
 
-To build with a different LLVM major version (e.g. 21):
+To build with a different LLVM major version (e.g. 22):
 
 ```bash
 docker build --no-cache --progress=plain \
     -f Dockerfile.flang \
-    --build-arg llvmversion=21 \
-    -t gmao/llvm-flang:21 \
-    . 2>&1 | tee build.flang-21.log
+    --build-arg llvmversion=22 \
+    -t gmao/llvm-flang:22 \
+    . 2>&1 | tee build.flang-22.log
 ```
 
 ### OpenMPI image
@@ -91,16 +91,18 @@ docker build --no-cache --progress=plain \
 ### Push to Docker Hub
 
 ```bash
-docker push gmao/llvm-flang:22
+docker push gmao/llvm-flang:23
 docker push gmao/llvm-flang:latest
-docker push gmao/llvm-flang-openmpi:22
+docker push gmao/llvm-flang-openmpi:23
 docker push gmao/llvm-flang-openmpi:latest
 ```
 
-Or use the convenience script which does all of the above:
+Or use `build-docker-images.sh`, which builds and pushes both Ubuntu images (defaults: LLVM `23`, OpenMPI `5.0.10`):
 
 ```bash
-bash build-docker-images.sh
+bash build-docker-images.sh              # build and push with defaults
+bash build-docker-images.sh -l 22 -m 5.0.9  # override LLVM / OpenMPI versions
+bash build-docker-images.sh -n           # dry run (print commands only)
 ```
 
 ## MUSL Builds for Portability
@@ -114,9 +116,9 @@ For maximum portability to systems with older glibc versions, MUSL-based builds 
 
 ### Building MUSL Images
 
-Build the MUSL Flang image:
+Build the MUSL Flang image (default `23.1.6`):
 ```bash
-docker build --no-cache -f Dockerfile.flang-musl --build-arg llvmversion=22.1.0-rc3 -t gmao/llvm-flang-musl:22.1.0-rc3 .
+docker build --no-cache -f Dockerfile.flang-musl --build-arg llvmversion=23.1.6 -t gmao/llvm-flang-musl:23.1.6 -t gmao/llvm-flang-musl:latest .
 ```
 
 Build MUSL Flang with OpenMPI on top (requires the above image to exist):
@@ -128,10 +130,10 @@ docker build --no-cache -f Dockerfile.openmpi-musl -t gmao/llvm-flang-openmpi-mu
 
 Extract the tarball from the Docker image:
 ```bash
-docker create --name flang-musl gmao/llvm-flang-musl:22.1.0-rc3
-docker cp flang-musl:/opt/llvm-flang.tar.gz ./llvm-flang-22.1.0-rc3.tar.gz
+docker create --name flang-musl gmao/llvm-flang-musl:23.1.6
+docker cp flang-musl:/opt/llvm-flang.tar.gz ./llvm-flang-23.1.6.tar.gz
 docker rm flang-musl
-tar xzf llvm-flang-22.1.0-rc3.tar.gz
+tar xzf llvm-flang-23.1.6.tar.gz
 ```
 
 ### Downloading Pre-built MUSL Binaries

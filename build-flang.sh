@@ -203,7 +203,7 @@ darwin*)
    fi
    quadmath=-DFLANG_RUNTIME_F128_MATH_LIB=libquadmath
    ;;
-esac\
+esac
 
 if [ "$DO_REBUILD" = "FALSE" ]; then
    # Git not used as it's so slow for a huge project history like LLVM.
